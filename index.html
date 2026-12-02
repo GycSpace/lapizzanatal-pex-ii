@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>LaPizzaNatal — Cardápio Oficial e Pedidos</title>
   <meta name="description" content="Cardápio oficial da LaPizzaNatal. Pizzas tradicionais e artesanais com entrega gratuita exclusivamente na Zona Norte de Natal/RN.">
   <link rel="stylesheet" href="css/style.css?v=2">
@@ -200,9 +200,83 @@
           </div>
 
           <div id="wrapper-segundo-sabor" class="wrapper-segundo-sabor" style="display: none;">
-            <label for="select-segundo-sabor" class="field-label">Escolha o 2º sabor:</label>
-            <select id="select-segundo-sabor" class="select-flavor" aria-label="Segundo sabor da pizza">
-              <!-- Opções de pizzas populadas dinamicamente via JS -->
+            
+            <!-- Mensagem de Validação Obrigatória -->
+            <div id="meio-a-meio-erro" class="meio-a-meio-erro-msg" role="alert" style="display: none;">
+              ⚠️ Escolha o segundo sabor para continuar.
+            </div>
+
+            <!-- Cartão Visual Meio a Meio (Exibido após seleção) -->
+            <div id="cartao-composicao-meio-a-meio" class="composicao-meio-a-meio-card" style="display: none;">
+              <div class="composicao-card-header">
+                <span class="composicao-badge">🍕 Pizza Meio a Meio Configurada</span>
+              </div>
+              <div class="composicao-split-grid">
+                <div class="composicao-metade metade-1">
+                  <span class="metade-tag">1ª Metade (50%)</span>
+                  <strong id="composicao-sabor1-nome" class="metade-nome">Sabor 1</strong>
+                  <p id="composicao-sabor1-ingredientes" class="metade-ingredientes">Ingredientes do sabor 1...</p>
+                </div>
+                <div class="composicao-metade metade-2">
+                  <div class="metade-header-action">
+                    <span class="metade-tag">2ª Metade (50%)</span>
+                    <button type="button" id="btn-trocar-segundo-sabor" class="btn-trocar-sabor" aria-label="Trocar segundo sabor">
+                      ↻ Trocar sabor
+                    </button>
+                  </div>
+                  <strong id="composicao-sabor2-nome" class="metade-nome">Sabor 2</strong>
+                  <p id="composicao-sabor2-ingredientes" class="metade-ingredientes">Ingredientes do sabor 2...</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Painel de Busca e Seleção de Sabores -->
+            <div id="painel-busca-sabores" class="painel-busca-sabores">
+              <span class="field-label">Escolha o 2º sabor:</span>
+              
+              <!-- Campo de Pesquisa -->
+              <div class="search-input-wrapper">
+                <span class="search-icon" aria-hidden="true">🔍</span>
+                <input 
+                  type="text" 
+                  id="input-busca-sabor" 
+                  class="search-flavor-input" 
+                  placeholder="Buscar sabor ou ingrediente..." 
+                  autocomplete="off"
+                  aria-label="Buscar segundo sabor ou ingrediente"
+                >
+                <button type="button" id="btn-limpar-busca-sabor" class="btn-clear-search" aria-label="Limpar pesquisa" style="display: none;">
+                  ✕
+                </button>
+              </div>
+
+              <!-- Filtros por Categoria -->
+              <div class="flavor-category-filters" role="tablist" aria-label="Filtrar por categoria">
+                <button type="button" class="filter-chip active" data-categoria="todas" role="tab" aria-selected="true">
+                  Todas <span id="count-filtro-todas" class="chip-count">(33)</span>
+                </button>
+                <button type="button" class="filter-chip" data-categoria="salgadas" role="tab" aria-selected="false">
+                  🍕 Salgadas <span id="count-filtro-salgadas" class="chip-count">(25)</span>
+                </button>
+                <button type="button" class="filter-chip" data-categoria="doces" role="tab" aria-selected="false">
+                  🍫 Doces <span id="count-filtro-doces" class="chip-count">(8)</span>
+                </button>
+              </div>
+
+              <!-- Lista Rolável de Sabores -->
+              <div id="lista-sabores-container" class="sabores-options-list" role="listbox" aria-label="Sabores disponíveis para segundo sabor">
+                <!-- Cards renderizados dinamicamente via JS -->
+              </div>
+
+              <!-- Mensagem de Nenhum Resultado -->
+              <div id="msg-sabores-vazio" class="sabores-empty-msg" style="display: none;">
+                <span>🔍</span>
+                <p>Nenhum sabor encontrado para a sua busca.</p>
+              </div>
+            </div>
+
+            <!-- Select oculto mantido para retrocompatibilidade sem interferir na UI -->
+            <select id="select-segundo-sabor" class="select-flavor" style="display: none;" aria-hidden="true">
             </select>
           </div>
         </section>
@@ -217,38 +291,55 @@
 
       </div>
 
-      <!-- Rodapé do Modal com Resumo e Adicionar -->
+      <!-- Rodapé do Modal com Resumo Compacto e Adicionar -->
       <footer class="modal-footer">
-        <div class="config-summary-card">
-          <div class="summary-line">
-            <span class="summary-label">Pizza:</span>
-            <span id="resumo-pizza-nome" class="summary-value">Calabresa</span>
-          </div>
-          <div class="summary-line">
-            <span class="summary-label">Tamanho:</span>
-            <span id="resumo-pizza-tamanho" class="summary-value">Grande (G)</span>
-          </div>
-          <div class="summary-line">
-            <span class="summary-label">Preço da pizza:</span>
-            <span id="resumo-preco-pizza" class="summary-value">R$ 0,00</span>
-          </div>
-          <div class="summary-line">
-            <span class="summary-label">Borda:</span>
-            <span id="resumo-pizza-borda" class="summary-value">Sem borda</span>
-          </div>
-          <div class="summary-line">
-            <span class="summary-label">Acréscimo da borda:</span>
-            <span id="resumo-preco-borda" class="summary-value">R$ 0,00</span>
-          </div>
-          <div class="summary-total-line">
-            <span class="total-label">TOTAL:</span>
-            <span id="resumo-total-valor" class="total-value">R$ 0,00</span>
+        
+        <!-- Detalhes do Resumo Expansível (Colapsado por padrão) -->
+        <div id="modal-resumo-detalhes" class="config-summary-drawer" aria-hidden="true">
+          <div class="config-summary-drawer-inner">
+            <div class="config-summary-card">
+              <div class="summary-line">
+                <span class="summary-label">Pizza:</span>
+                <span id="resumo-pizza-nome" class="summary-value">Calabresa</span>
+              </div>
+              <div class="summary-line">
+                <span class="summary-label">Tamanho:</span>
+                <span id="resumo-pizza-tamanho" class="summary-value">Grande (G)</span>
+              </div>
+              <div class="summary-line">
+                <span class="summary-label">Preço da pizza:</span>
+                <span id="resumo-preco-pizza" class="summary-value">R$ 0,00</span>
+              </div>
+              <div class="summary-line">
+                <span class="summary-label">Borda:</span>
+                <span id="resumo-pizza-borda" class="summary-value">Sem borda</span>
+              </div>
+              <div class="summary-line">
+                <span class="summary-label">Acréscimo da borda:</span>
+                <span id="resumo-preco-borda" class="summary-value">R$ 0,00</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <button type="button" id="btn-adicionar-carrinho" class="btn-add-cart">
-          🛒 Adicionar ao carrinho
-        </button>
+        <!-- Barra de Ação Compacta Principal -->
+        <div class="modal-footer-compact-bar">
+          <div class="modal-footer-summary-row">
+            <div class="summary-total-wrap">
+              <span class="total-label">TOTAL:</span>
+              <span id="resumo-total-valor" class="total-value">R$ 0,00</span>
+            </div>
+            <button type="button" id="btn-toggle-resumo" class="btn-toggle-resumo" aria-expanded="false" aria-controls="modal-resumo-detalhes">
+              <span id="btn-toggle-resumo-text">Ver resumo do pedido</span>
+              <span id="btn-toggle-resumo-icon" class="toggle-icon" aria-hidden="true">▾</span>
+            </button>
+          </div>
+
+          <button type="button" id="btn-adicionar-carrinho" class="btn-add-cart">
+            🛒 Adicionar ao carrinho
+          </button>
+        </div>
+
       </footer>
 
     </div>
